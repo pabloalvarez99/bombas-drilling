@@ -1,0 +1,311 @@
+@import "tailwindcss";
+
+/* ---------------------------------------------------------------------------
+   Bombas Drilling — sistema de tokens
+
+   La página es un perfil de pozo: se baja desde la superficie hacia el abismo.
+   Por eso los azules van de arriba (claro, agua iluminada) hacia abajo
+   (oscuro, profundidad), y el ocre árido del Norte Chico sólo aparece en las
+   cotas y los estratos — es la tierra, nunca el agua.
+--------------------------------------------------------------------------- */
+
+@theme {
+  --color-abismo: #04121c;
+  --color-pozo: #08202f;
+  --color-roca: #0d2b3c;
+  --color-veta: #14405a;
+  --color-agua: #1b7fc4;
+  --color-napa: #5fd3e8;
+  --color-arido: #c89b6a;
+  --color-cal: #edf3f6;
+  --color-cal-dim: #8ba7b6;
+
+  --font-display: var(--font-archivo), "Archivo", ui-sans-serif, system-ui,
+    sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, "SFMono-Regular", monospace;
+
+  --spacing-rail: 5rem;
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+    /* Ancho del riel de profundidad. Se recalcula en móvil. */
+    --rail-w: 0px;
+  }
+
+  @media (min-width: 1024px) {
+    :root {
+      --rail-w: 5rem;
+    }
+  }
+
+  * {
+    border-color: color-mix(in oklab, var(--color-veta) 55%, transparent);
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+    }
+  }
+
+  body {
+    background-color: var(--color-abismo);
+    color: var(--color-cal);
+    font-family: var(--font-display);
+    font-variation-settings: "wdth" 100;
+    font-synthesis-weight: none;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background: var(--color-napa);
+    color: var(--color-abismo);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-napa);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  /* El scrollbar es parte del instrumento, no un accidente del navegador. */
+  ::-webkit-scrollbar {
+    width: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--color-abismo);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-veta);
+    border: 3px solid var(--color-abismo);
+    border-radius: 99px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-agua);
+  }
+}
+
+@layer components {
+  /* --- Tipografía ------------------------------------------------------- */
+
+  /* Titulares de señalética: Archivo estrechado. El eje wdth es lo que le da
+     el carácter industrial; sin él es una grotesca cualquiera. */
+  .t-display {
+    font-family: var(--font-display);
+    font-variation-settings: "wdth" 86;
+    font-weight: 700;
+    line-height: 0.92;
+    letter-spacing: -0.022em;
+    text-wrap: balance;
+  }
+
+  .t-display-xl {
+    font-size: clamp(2.6rem, 7.4vw, 6.5rem);
+  }
+
+  .t-display-lg {
+    font-size: clamp(2rem, 5.2vw, 4rem);
+  }
+
+  .t-display-md {
+    font-size: clamp(1.5rem, 2.6vw, 2.1rem);
+  }
+
+  /* Etiqueta técnica: mono, versalitas espaciadas. Marca cotas y secciones. */
+  .t-cota {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .t-dato {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+  }
+
+  .t-cuerpo {
+    font-family: var(--font-display);
+    font-variation-settings: "wdth" 100;
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+
+  /* --- Superficies ------------------------------------------------------ */
+
+  .u-shell {
+    padding-inline: clamp(1.25rem, 5vw, 4.5rem);
+    max-width: 88rem;
+    margin-inline: auto;
+    width: 100%;
+  }
+
+  /* Regla de sección: hairline que arranca ocre y se apaga hacia el agua.
+     Es el corte del terreno, no una línea decorativa. */
+  .u-corte {
+    border-top: 1px solid transparent;
+    border-image: linear-gradient(
+        90deg,
+        var(--color-arido) 0%,
+        var(--color-veta) 22%,
+        transparent 100%
+      )
+      1;
+  }
+
+  .u-vidrio {
+    background: color-mix(in oklab, var(--color-pozo) 72%, transparent);
+    backdrop-filter: blur(14px) saturate(1.3);
+    -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  }
+
+  /* --- Botones ---------------------------------------------------------- */
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    padding: 0.9rem 1.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    border: 1px solid transparent;
+    transition:
+      background-color 0.2s ease,
+      border-color 0.2s ease,
+      color 0.2s ease,
+      transform 0.2s ease;
+  }
+
+  .btn:active {
+    transform: translateY(1px);
+  }
+
+  .btn-agua {
+    background: var(--color-agua);
+    color: #fff;
+  }
+  .btn-agua:hover {
+    background: var(--color-napa);
+    color: var(--color-abismo);
+  }
+
+  .btn-linea {
+    border-color: color-mix(in oklab, var(--color-cal) 28%, transparent);
+    color: var(--color-cal);
+  }
+  .btn-linea:hover {
+    border-color: var(--color-napa);
+    color: var(--color-napa);
+  }
+
+  /* --- Campos ----------------------------------------------------------- */
+
+  .campo {
+    width: 100%;
+    background: color-mix(in oklab, var(--color-abismo) 70%, transparent);
+    border: 1px solid color-mix(in oklab, var(--color-veta) 80%, transparent);
+    color: var(--color-cal);
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 1.05rem;
+    padding: 0.7rem 3.25rem 0.7rem 0.85rem;
+    transition:
+      border-color 0.18s ease,
+      background-color 0.18s ease;
+  }
+  .campo:hover {
+    border-color: color-mix(in oklab, var(--color-agua) 70%, transparent);
+  }
+  .campo:focus {
+    border-color: var(--color-napa);
+    background: color-mix(in oklab, var(--color-abismo) 40%, transparent);
+    outline: none;
+  }
+  /* Los spinners nativos rompen la alineación con el sufijo de unidad. */
+  .campo::-webkit-outer-spin-button,
+  .campo::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  .campo[type="number"] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
+}
+
+@layer utilities {
+  /* Trama de agua: dos senos cruzados, muy tenue. Da textura sin ruido PNG. */
+  .fx-trama {
+    background-image: repeating-linear-gradient(
+      0deg,
+      color-mix(in oklab, var(--color-napa) 4%, transparent) 0px,
+      transparent 1px,
+      transparent 3px
+    );
+  }
+
+  .fx-grano::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.42;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.32'/%3E%3C/svg%3E");
+  }
+
+  .fx-mascara-b {
+    mask-image: linear-gradient(to bottom, #000 60%, transparent 100%);
+  }
+}
+
+/* Reveal por scroll. Una sola animación en todo el sitio: sube y aclara. */
+@keyframes emerger {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+[data-emerge] {
+  opacity: 0;
+}
+
+[data-emerge].visible {
+  animation: emerger 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-emerge] {
+    opacity: 1;
+  }
+  [data-emerge].visible {
+    animation: none;
+  }
+}
